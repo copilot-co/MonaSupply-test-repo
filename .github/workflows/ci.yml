@@ -9,16 +9,21 @@ permissions:
 
 jobs:
   verify:
-    name: Verify MonaSupply
+    name: Verify MonaSupply (Node.js ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 24 is the minimum supported line; "node" is the newest release, so API changes surface early.
+        node-version: ["24", "26", "node"]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version: ${{ matrix.node-version }}
           cache: npm
       - name: Install locked dependencies
         run: npm ci

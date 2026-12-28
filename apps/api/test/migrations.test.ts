@@ -1,10 +1,10 @@
-import Database from "better-sqlite3";
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { migrate, moduleSchemas } from "../src/db.js";
 import { validateModuleSchemas, type ModuleSchema } from "../src/shared/migrations.js";
+import { SqliteDatabase } from "../src/shared/sqlite.js";
 
-function appliedIds(db: InstanceType<typeof Database>): string[] {
+function appliedIds(db: SqliteDatabase): string[] {
   return (db.prepare("SELECT id FROM applied_migrations ORDER BY rowid").all() as Array<{ id: string }>)
     .map((row) => row.id);
 }
@@ -15,7 +15,7 @@ function schema(overrides: Partial<ModuleSchema> & Pick<ModuleSchema, "module">)
 
 describe("module migrations", () => {
   it("applies every module's migrations once, in registration order", ({ onTestFinished }) => {
-    const db = new Database(":memory:");
+    const db = new SqliteDatabase(":memory:");
     onTestFinished(() => { db.close(); });
     migrate(db);
     migrate(db);
@@ -24,7 +24,7 @@ describe("module migrations", () => {
   });
 
   it("upgrades a database created with the old single schema_migrations table without losing data", ({ onTestFinished }) => {
-    const db = new Database(":memory:");
+    const db = new SqliteDatabase(":memory:");
     onTestFinished(() => { db.close(); });
     migrate(db);
     db.exec(`

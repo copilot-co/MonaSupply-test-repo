@@ -2,6 +2,7 @@ import type { InventoryLevel, Product, ProductInput, ProductQuery, ProductUpdate
 import type { AppDatabase } from "../../db.js";
 import type { Clock } from "../../shared/clock.js";
 import { NotFoundError, SkuConflictError, ValidationError } from "../../shared/errors.js";
+import { isSqliteError, SQLITE_CONSTRAINT_UNIQUE } from "../../shared/sqlite.js";
 import { requireRecord } from "../../shared/validation.js";
 import { DEFAULT_LOW_STOCK_THRESHOLD, type InventoryService } from "../inventory/contract.js";
 import type { ProductSnapshot, ProductsService } from "./contract.js";
@@ -163,12 +164,7 @@ function escapeLike(value: string): string {
 }
 
 function isSkuUniqueViolation(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    "code" in error &&
-    error.code === "SQLITE_CONSTRAINT_UNIQUE" &&
-    error.message.includes("products.sku")
-  );
+  return isSqliteError(error, SQLITE_CONSTRAINT_UNIQUE) && error.message.includes("products.sku");
 }
 
 export function createProductsService({ db, clock, inventory }: ProductsServiceDeps): ProductsService {
