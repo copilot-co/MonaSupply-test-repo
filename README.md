@@ -96,7 +96,7 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal, normally `http://127.0.0.1:5173`. The development command also starts the API on port `3001`. Both servers listen only on `127.0.0.1`, so other devices on your network can't reach them. If your environment uses GitHub Central Feed Services, install from the repository root with `gh cfs -- npm ci` instead.
+Open the Vite URL printed in the terminal, normally `http://127.0.0.1:5173`. The development command also starts the API on port `3001`. Both servers listen only on `127.0.0.1`, so other devices on your network can't reach them.
 
 The API uses Node.js's built-in [`node:sqlite`](https://nodejs.org/api/sqlite.html) module, so there is no native database driver to download or rebuild, and switching Node.js versions doesn't require reinstalling. `apps/api/src/shared/sqlite.ts` wraps it and adds nestable transactions. `node:sqlite` is a release candidate, which is why CI also runs on the newest Node.js release.
 
