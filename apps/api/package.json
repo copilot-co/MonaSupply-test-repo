@@ -1,6 +1,6 @@
 {
   "name": "@monasupply/api",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "db:reset": "tsx src/db-reset.ts"
   },
   "dependencies": {
-    "@monasupply/contracts": "1.0.0",
+    "@monasupply/contracts": "*",
     "express": "^5.1.0"
   },
   "devDependencies": {
