@@ -1,4 +1,3 @@
-import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { inventorySchema } from "./modules/inventory/index.js";
@@ -6,10 +5,11 @@ import { ordersSchema } from "./modules/orders/index.js";
 import { productsSchema } from "./modules/products/index.js";
 import { seedDatabase } from "./seed.js";
 import { applyMigrations, type ModuleSchema } from "./shared/migrations.js";
+import { SqliteDatabase } from "./shared/sqlite.js";
 
 export { seedDatabase };
 
-export type AppDatabase = InstanceType<typeof Database>;
+export type AppDatabase = SqliteDatabase;
 
 /**
  * Every module's schema, in migration order. A module must appear after the modules listed in its
@@ -48,27 +48,10 @@ export function migrate(db: AppDatabase): void {
   applyMigrations(db, moduleSchemas);
 }
 
-function openSqlite(path: string): AppDatabase {
-  try {
-    return new Database(path);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    const code = error instanceof Error && "code" in error ? error.code : undefined;
-    if (code === "ERR_DLOPEN_FAILED" || message.includes("bindings file")) {
-      throw new Error(
-        "The better-sqlite3 native binary is missing or was built for a different Node.js version. "
-          + "Run `npm rebuild better-sqlite3` from the repository root, then try again.",
-        { cause: error },
-      );
-    }
-    throw error;
-  }
-}
-
 export function openDatabase(path = process.env.DATABASE_PATH ?? "data/monasupply.sqlite"): AppDatabase {
   const resolvedPath = path === ":memory:" ? path : resolve(path);
   if (resolvedPath !== ":memory:") mkdirSync(dirname(resolvedPath), { recursive: true });
-  const db = openSqlite(resolvedPath);
+  const db = new SqliteDatabase(resolvedPath);
   db.pragma("foreign_keys = ON");
   db.pragma("journal_mode = WAL");
   migrate(db);

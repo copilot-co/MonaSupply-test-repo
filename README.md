@@ -89,7 +89,7 @@ API errors use `{ error: { code, message, details? } }`. Validation errors retur
 
 ## Local setup
 
-Use Node.js 24 LTS (see `.nvmrc`) and npm 10 or later. No separate database server is needed.
+Use Node.js 24.15 or later and npm 10 or later. `.nvmrc` pins Node.js 24, the oldest supported line; CI also tests Node.js 26 and the newest release. No separate database server is needed.
 
 ```sh
 npm ci
@@ -98,7 +98,7 @@ npm run dev
 
 Open the Vite URL printed in the terminal, normally `http://127.0.0.1:5173`. The development command also starts the API on port `3001`. Both servers listen only on `127.0.0.1`, so other devices on your network can't reach them. If your environment uses GitHub Central Feed Services, install from the repository root with `gh cfs -- npm ci` instead.
 
-The API uses `better-sqlite3`, which downloads or compiles a native binary during install. Its install script is approved in the `allowScripts` field of `package.json`. After install, MonaSupply checks that the binary loads and prints a warning if it doesn't. See [Troubleshooting](#troubleshooting).
+The API uses Node.js's built-in [`node:sqlite`](https://nodejs.org/api/sqlite.html) module, so there is no native database driver to download or rebuild, and switching Node.js versions doesn't require reinstalling. `apps/api/src/shared/sqlite.ts` wraps it and adds nestable transactions. `node:sqlite` is a release candidate, which is why CI also runs on the newest Node.js release.
 
 ## GitHub Codespaces
 
@@ -129,7 +129,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 For just the real-service cross-module and HTTP workflows, first build the shared contracts with `npm run build --workspace @monasupply/contracts`, then run `npm test --workspace @monasupply/api -- integration.test.ts`. The module suites cover validation and business rules as well as router behavior. The full-app integration tests exercise the production route wiring, stock transactions, and competing requests through one running API instance.
 
-API tests use fresh in-memory SQLite databases and fixed fixtures. HTTP tests start their own server on an ephemeral loopback port. No running dev server, seed file, external service, or production data is required. GitHub Actions runs on pushes and pull requests with read-only repository access. Installation, lint, type-checking, tests, build, and a start check of the compiled API have separate named steps so failures can be located in the job log.
+API tests use fresh in-memory SQLite databases and fixed fixtures. HTTP tests start their own server on an ephemeral loopback port. No running dev server, seed file, external service, or production data is required. GitHub Actions runs on pushes and pull requests with read-only repository access, on Node.js 24 and above. Installation, lint, type-checking, tests, build, and a start check of the compiled API have separate named steps so failures can be located in the job log.
 
 ## Database initialization and reset
 
@@ -141,12 +141,6 @@ Databases created before migrations were split by module are upgraded automatica
 
 ## Troubleshooting
 
-**`The better-sqlite3 native binary is missing or was built for a different Node.js version`.** The install couldn't download a prebuilt binary or compile one, or you switched Node.js versions after installing. Make sure you're on Node.js 24 (`node -v`) and run:
-
-```sh
-npm rebuild better-sqlite3
-```
-
-Compiling from source needs network access to download Node.js headers, plus Python and a C++ toolchain (Xcode Command Line Tools on macOS, `build-essential` on Linux). Codespaces already includes these.
+**`No such built-in module: node:sqlite` or `npm` warns about an unsupported engine.** You're on a Node.js version older than 24.15. Check with `node -v` and switch to 24.15 or later (`nvm use` picks up `.nvmrc`).
 
 **`npm start` fails.** Run `npm run build` first. `npm start` runs the compiled API from `apps/api/dist/index.js` and doesn't serve the frontend.

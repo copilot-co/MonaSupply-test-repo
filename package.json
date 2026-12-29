@@ -35,11 +35,10 @@
     }
   },
   "engines": {
-    "node": ">=24 <25",
+    "node": ">=24.15",
     "npm": ">=10"
   },
   "allowScripts": {
-    "better-sqlite3": true,
     "esbuild": true,
     "fsevents": true
   }
