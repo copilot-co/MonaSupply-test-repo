@@ -129,7 +129,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 For just the real-service cross-module and HTTP workflows, first build the shared contracts with `npm run build --workspace @monasupply/contracts`, then run `npm test --workspace @monasupply/api -- integration.test.ts`. The module suites cover validation and business rules as well as router behavior. The full-app integration tests exercise the production route wiring, stock transactions, and competing requests through one running API instance.
 
-API tests use fresh in-memory SQLite databases and fixed fixtures. HTTP tests start their own server on an ephemeral loopback port. No running dev server, seed file, external service, or production data is required. GitHub Actions runs on pushes and pull requests with read-only repository access, on Node.js 24, 26, and the newest release. Installation, lint, type-checking, tests, build, and a start check of the compiled API have separate named steps so failures can be located in the job log.
+API tests use fresh in-memory SQLite databases and fixed fixtures. HTTP tests start their own server on an ephemeral loopback port. No running dev server, seed file, external service, or production data is required. GitHub Actions runs on pushes and pull requests with read-only repository access, on Node.js 24 and above. Installation, lint, type-checking, tests, build, and a start check of the compiled API have separate named steps so failures can be located in the job log.
 
 ## Database initialization and reset
 
